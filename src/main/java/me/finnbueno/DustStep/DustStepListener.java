@@ -14,7 +14,7 @@ public class DustStepListener implements Listener {
 
     @EventHandler
     public void onSneak(PlayerToggleSneakEvent event) {
-        if (event.isSneaking()) return;
+        if (!event.isSneaking()) return;
 
         DustStep dustStep = findDustStep(event.getPlayer());
         if (dustStep == null) return;
@@ -29,7 +29,7 @@ public class DustStepListener implements Listener {
         DustStep dustStep = findDustStep(event.getPlayer());
         if (dustStep == null) return;
 
-        dustStep.jump();
+        dustStep.handleJump();
     }
 
     @Nullable

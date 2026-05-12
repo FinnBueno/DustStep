@@ -1,19 +1,37 @@
 package me.finnbueno.DustStep;
 
+import com.projectkorra.projectkorra.earthbending.EarthBlast;
+import com.projectkorra.projectkorra.util.TempBlock;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.util.Vector;
 
 public class DustPillar {
     private final Block source;
     private final long createdAt, maxLifetime;
+    private final BlockData sourceData;
 
     public DustPillar(Block source, long createdAt, long maxLifetime) {
         this.source = source;
+        this.sourceData = source.getBlockData();
         this.createdAt = createdAt;
         this.maxLifetime = maxLifetime;
+        temporarilyMarkSource();
+    }
+
+    private void temporarilyMarkSource() {
+        Material newMaterial = switch (this.source.getType()) {
+            case Material.GRASS_BLOCK -> Material.DIRT;
+            case Material.SAND -> Material.SANDSTONE;
+            case Material.RED_SAND -> Material.RED_SANDSTONE;
+            case Material.STONE -> Material.COBBLESTONE;
+            default -> Material.STONE;
+        };
+        new TempBlock(source, newMaterial.createBlockData(), maxLifetime);
     }
 
     public boolean hasExpired() {
@@ -36,16 +54,33 @@ public class DustPillar {
         double distance = path.length();
 
         if (distance < 1.0) {
-            world.spawnParticle(Particle.DUST_PILLAR, start, 1, source.getBlockData());
-        } else {
-            Vector direction = path.normalize();
-            double step = 0.25;
-            for (double travelled = 0.0; travelled <= distance; travelled += step) {
-                Vector point = start.toVector().add(direction.clone().multiply(travelled));
-                world.spawnParticle(Particle.DUST_PILLAR, point.getX(), point.getY(), point.getZ(), 1, 0, 0, 0, 0, source.getBlockData());
-            }
+            playParticlesAt(start, 1);
+            return;
         }
 
-        world.spawnParticle(Particle.DUST_PILLAR, target, 1, source.getBlockData());
+        double step = .25;
+        Vector direction = path.normalize().multiply(step);
+        for (double travelled = 0.0; travelled <= distance; travelled += step) {
+            Location point = start.add(direction);
+            double progress = travelled / distance;
+            double wideness = Math.pow(1.0 - progress, 2.0);
+            wideness = Math.clamp(wideness, 0.0, 1.0);
+            playParticlesAt(point, wideness);
+        }
+    }
+
+    /**
+     * Spawns the particles for the pillar
+     * @param location Where to spawn the particles
+     * @param wideness How wide the spread should be (0…1)
+     */
+    private void playParticlesAt(Location location, double wideness) {
+        World world = location.getWorld();
+        if (world == null) return;
+
+        double offset = wideness * .2 + 0.02;
+
+        world.spawnParticle(Particle.DUST_PLUME, location, 2, offset, offset * .1, offset, 0.001);
+        world.spawnParticle(Particle.BLOCK, location, 1, offset, offset * .1, offset, 0, this.sourceData);
     }
 }
