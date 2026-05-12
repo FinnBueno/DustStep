@@ -48,9 +48,9 @@ public class DustStep extends EarthAbility implements AddonAbility, ComboAbility
         this.lastJumpTime = System.currentTimeMillis();
 
         Location feet = getLocation();
-        playSandbendingSound(feet);
+        playEarthbendingSound(feet);
         Objects.requireNonNull(feet.getWorld())
-                .spawnParticle(Particle.BLOCK, feet.add(0, 0.1, 0), 10, 0.2, 0.2, 0.2, getLocation().getBlock().getBlockData());
+                .spawnParticle(Particle.BLOCK, feet.add(0, 0.1, 0), 25, 0.3, 0.2, 0.3, getLocation().getBlock().getBlockData());
 
         start();
     }
@@ -140,7 +140,7 @@ public class DustStep extends EarthAbility implements AddonAbility, ComboAbility
                 player.setVelocity(player.getVelocity().setY(0));
             }
 
-            this.activePillar.display(getLocation());
+            this.activePillar.display(getLocation().subtract(0, .5, 0));
 
             if (this.activePillar.hasExpired()) {
                 remove();

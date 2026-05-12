@@ -80,7 +80,7 @@ public class DustPillar {
 
         double offset = wideness * .2 + 0.02;
 
-        world.spawnParticle(Particle.DUST_PLUME, location, 2, offset, offset * .1, offset, 0.001);
+        world.spawnParticle(Particle.DUST, location, 2, offset, offset * .1, offset, .5, new Particle.DustOptions(this.sourceData.getMapColor(), 1));
         world.spawnParticle(Particle.BLOCK, location, 1, offset, offset * .1, offset, 0, this.sourceData);
     }
 }
